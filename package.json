@@ -1,6 +1,6 @@
 {
   "name": "shadow-score",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
@@ -50,7 +50,11 @@
     "exposure-score",
     "glare-score"
   ],
-  "author": "Vijay Misal <misalvijay153@gmail.com>",
+  "author": {
+    "name": "Vijay Misal",
+    "email": "misalvijay153@gmail.com",
+    "url": "https://github.com/vjymisal0"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/vjymisal0/shadow-score.git"
