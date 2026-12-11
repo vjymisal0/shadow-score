@@ -336,3 +336,7 @@ npm run typecheck
 ## Limitations
 
 Shadow scores are heuristic image-analysis signals and should be calibrated against your own camera, lighting, and document data.
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
