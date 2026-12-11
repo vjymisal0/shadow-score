@@ -1,7 +1,10 @@
 {
   "name": "shadow-score",
-  "version": "1.1.2",
-  "funding": "https://github.com/sponsors/vjymisal0",
+  "version": "1.1.3",
+  "funding": [
+    "https://github.com/sponsors/vjymisal0",
+    "https://buymeacoffee.com/vjymisal0"
+  ],
   "description": "Detect and quantify harsh directional shadows in documents and photos using Otsu bimodal luminance segmentation and spatial illumination gradient analysis with Sharp.",
   "type": "module",
   "main": "./dist/index.cjs",
