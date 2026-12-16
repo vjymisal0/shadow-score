@@ -1,11 +1,11 @@
 # shadow-score 🌓
 
-[![npm version](https://img.shields.io/npm/v/shadow-score.svg?style=flat-square)](https://www.npmjs.com/package/shadow-score)
+[![npm version](https://img.shields.io/npm/v/shadow-score.svg)](https://www.npmjs.com/package/shadow-score)
 [![CI](https://github.com/vjymisal0/shadow-score/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/shadow-score/actions/workflows/ci.yml)
-[![license](https://img.shields.io/npm/l/shadow-score.svg?style=flat-square)](https://github.com/vjymisal0/shadow-score/blob/main/LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg?style=flat-square)](https://www.typescriptlang.org)
-[![Build & Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg?style=flat-square)](https://github.com/vjymisal0/shadow-score)
-[![Downloads](https://img.shields.io/npm/dm/shadow-score.svg?style=flat-square)](https://www.npmjs.com/package/shadow-score)
+[![license](https://img.shields.io/npm/l/shadow-score.svg)](https://github.com/vjymisal0/shadow-score/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org)
+[![Build & Tests](https://img.shields.io/badge/tests-passing-brightgreen.svg)](https://github.com/vjymisal0/shadow-score)
+[![Downloads](https://img.shields.io/npm/dm/shadow-score.svg)](https://www.npmjs.com/package/shadow-score)
 
 > Detect and quantify **harsh directional shadows** cast across documents, paper, or identity cards (such as smartphone camera shadows during document capture) using **Otsu bimodal luminance segmentation** and **spatial illumination gradient analysis** with [`sharp`](https://sharp.pixelplumbing.com/).
 
@@ -329,13 +329,13 @@ npm run typecheck
 
 ---
 
-## 📄 License
-
-[MIT](LICENSE) © [Vijay Misal](mailto:misalvijay153@gmail.com)
-
 ## Limitations
 
 Shadow scores are heuristic image-analysis signals and should be calibrated against your own camera, lighting, and document data.
+
+## 📄 License
+
+MIT
 
 ## Support
 
