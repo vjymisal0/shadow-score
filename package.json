@@ -65,7 +65,7 @@
   "homepage": "https://github.com/vjymisal0/shadow-score#readme",
   "license": "MIT",
   "dependencies": {
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
