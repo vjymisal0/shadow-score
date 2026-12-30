@@ -133,6 +133,8 @@ function computeContiguity(
  * @param input - Image file path, Buffer, or Uint8Array.
  * @param options - Configuration options for shadow analysis.
  * @returns Detailed ShadowResult object.
+ * @throws {TypeError} If `input` or `options` has the wrong type.
+ * @throws {RangeError} If an option is out of range.
  */
 export async function analyzeShadow(
   input: string | Buffer | Uint8Array,
@@ -185,7 +187,7 @@ export async function analyzeShadow(
     const roundedMean = Number(meanT.toFixed(2));
     return {
       score: 0,
-      hasShadow: false,
+      hasShadow: opts.threshold <= 0,
       shadowAreaPercentage: 0,
       illuminationDelta: 0,
       quality: 'excellent',

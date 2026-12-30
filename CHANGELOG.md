@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- Stricter check: `options` that is not an object now rejects with a `TypeError`. Before, `analyzeShadow(image, 0.9)` and `hasShadow(image, '0.9')` ignored the value and used the default threshold of 0.2. `hasShadow(image, 0.9)` with a number still works, and so do `undefined` and `null`.
+- `hasShadow` now follows `score >= threshold` for evenly lit images too. Before, an image with no variation gave `false` at `threshold: 0`, while every other image gave `true`.
+- README: corrected statements the code does not support. `sharp` is a regular dependency that you do not install separately, dense text can raise the score, and a strong gradual change in light can be flagged. The example output now comes from a real run, and there are new notes on errors, transparency and dark objects.
+- Set the package homepage to https://shadow-score.vijaymisal.tech.
+
 ## 1.1.5
 
 - Update sharp to 0.35.6.

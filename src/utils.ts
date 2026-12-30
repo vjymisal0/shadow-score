@@ -29,6 +29,10 @@ export function validateInput(input: unknown): void {
  * Validates and normalizes user-provided shadow options with safe defaults.
  */
 export function normalizeOptions(options?: ShadowOptions): Required<ShadowOptions> {
+  if (options !== undefined && options !== null && (typeof options !== 'object' || Array.isArray(options))) {
+    throw new TypeError('Invalid options: expected an object such as { threshold: 0.2 }.');
+  }
+
   const threshold = options?.threshold ?? 0.2;
   const downsampleWidth = options?.downsampleWidth ?? 256;
   const minIlluminationDelta = options?.minIlluminationDelta ?? 20;

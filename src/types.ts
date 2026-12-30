@@ -40,8 +40,7 @@ export interface ShadowOptions {
   threshold?: number;
 
   /**
-   * Target maximum dimension (width) to downsample the image before analysis.
-   * Enables blazing-fast execution speeds (typically < 10ms, sub-millisecond core pass).
+   * Width in pixels the image is reduced to before analysis. Smaller images are not enlarged.
    * @default 256
    */
   downsampleWidth?: number;

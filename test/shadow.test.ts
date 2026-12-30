@@ -219,6 +219,13 @@ describe('shadow-score', () => {
       expect(flag).toBe(false);
     });
 
+    it('flags every image at threshold 0, including one with uniform lighting', async () => {
+      const uniform = await createUniformImage();
+      expect(await hasShadow(uniform, 0)).toBe(true);
+      expect(await hasShadow(await createGradientImage(), 0)).toBe(true);
+      expect(await hasShadow(uniform)).toBe(false);
+    });
+
     it('hasShadow supports ShadowOptions object', async () => {
       const img = await createUniformImage();
       const flag = await hasShadow(img, { threshold: 0.1 });
@@ -241,6 +248,18 @@ describe('shadow-score', () => {
 
     it('throws Error on empty buffer', async () => {
       await expect(analyzeShadow(Buffer.alloc(0))).rejects.toThrow('buffer cannot be empty');
+    });
+
+    it('rejects options that are not an object instead of ignoring them', async () => {
+      const img = await createDiagonalShadow();
+      for (const bad of [0.9, '0.9', true, [], () => 0.9]) {
+        await expect(analyzeShadow(img, bad as never)).rejects.toThrow(TypeError);
+        await expect(getShadowScore(img, bad as never)).rejects.toThrow('Invalid options');
+      }
+      for (const bad of ['0.9', true, []]) {
+        await expect(hasShadow(img, bad as never)).rejects.toThrow(TypeError);
+      }
+      await expect(analyzeShadow(img, null as never)).resolves.toEqual(await analyzeShadow(img));
     });
 
     it('throws TypeError on non-string non-buffer type', async () => {

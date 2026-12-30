@@ -22,37 +22,37 @@ These directional shadows severely impair downstream computer vision and OCR:
 - **Silent OCR character dropouts**: Character recognition confidence plummets across shadowed regions in Tesseract, AWS Textract, and Google Cloud Vision.
 - **KYC rejection**: ID card verifiers fail automated document authenticity checks due to non-uniform illumination.
 
-`shadow-score` separates the low-frequency **illumination layer** from high-frequency text reflectance, runs **Otsu bimodal segmentation**, and evaluates the **spatial boundary gradient** to reliably measure shadow severity in milliseconds.
+`shadow-score` separates the low-frequency **illumination layer** from high-frequency text reflectance, runs **Otsu bimodal segmentation**, and evaluates the **spatial boundary gradient** to measure shadow severity.
 
 ### Key Highlights:
-- ⚡ **Sub-Millisecond Core Processing**: Optimized TypedArray operations and downsampling via native `sharp` C++ bindings.
-- 🎯 **Robust Illumination Separation**: Separable box filtering isolates macro illumination, preventing black text characters from being falsely classified as shadows.
+- ⚡ **Small Working Image**: `sharp` reduces the image to 256 pixels wide by default, so the analysis itself runs on few pixels. Decoding a large photo takes most of the time.
+- 🎯 **Robust Illumination Separation**: Separable box filtering isolates macro illumination, so thin, widely spaced text is not counted as shadow. Dense or bold text can still raise the score: see [Limitations](#limitations).
 - 📐 **Bimodal & Spatial Analysis**: Evaluates Otsu between-class variance ($\sigma_B^2 / \sigma_T^2$), illumination delta, boundary gradient, and spatial cluster contiguity.
 - 📦 **Dual ESM & CommonJS**: Ships with complete ES Modules and CommonJS bundles plus strict TypeScript definitions.
-- 🛡️ **Zero Runtime Dependencies**: Depends strictly on standard `sharp`.
+- 🛡️ **One Runtime Dependency**: only `sharp`.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-npm install shadow-score sharp
+npm install shadow-score
 ```
 
 Or using your preferred package manager:
 
 ```bash
 # pnpm
-pnpm add shadow-score sharp
+pnpm add shadow-score
 
 # yarn
-yarn add shadow-score sharp
+yarn add shadow-score
 
 # bun
-bun add shadow-score sharp
+bun add shadow-score
 ```
 
-> **Note**: `sharp` is required as a peer/direct dependency for high-performance image decoding and downsampling.
+> **Note**: `sharp` is a regular dependency and is installed with the package. Node.js 20.9 or later is required.
 
 ---
 
@@ -78,17 +78,17 @@ const result = await analyzeShadow('./passport-page.jpg');
 console.log(result);
 /*
 {
-  score: 0.4821,
+  score: 0.8149,
   hasShadow: true,
-  shadowAreaPercentage: 38.45,
-  illuminationDelta: 118.60,
+  shadowAreaPercentage: 44.04,
+  illuminationDelta: 113.99,
   quality: 'poor',
   details: {
-    litLuminance: 224.15,
-    shadowLuminance: 105.55,
-    otsuThreshold: 156,
-    separability: 0.7842,
-    boundaryGradient: 14.82
+    litLuminance: 229.58,
+    shadowLuminance: 115.59,
+    otsuThreshold: 172,
+    separability: 0.958,
+    boundaryGradient: 13.69
   }
 }
 */
@@ -166,6 +166,12 @@ export interface ShadowDetails {
 
 ---
 
+#### Errors
+
+All three functions reject with a `TypeError` when `input` or `options` has the wrong type, a `RangeError` when an option is out of range, and an `Error` for an empty path or buffer. Errors from `sharp`, such as a missing file or an unsupported format, are passed on unchanged.
+
+---
+
 ### `getShadowScore(input, options?): Promise<number>`
 
 Convenience method that returns only the normalized shadow severity score (`0.0` to `1.0`).
@@ -203,7 +209,7 @@ Configurable parameters to customize detection sensitivity:
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `threshold` | `number` | `0.2` | Score cutoff for `hasShadow`. Image is flagged when `score >= threshold`. |
-| `downsampleWidth` | `number` | `256` | Target width downsampled before analysis. Ensures sub-millisecond execution. |
+| `downsampleWidth` | `number` | `256` | Target width downsampled before analysis. Smaller images are not enlarged. |
 | `minIlluminationDelta` | `number` | `20` | Minimum luminance drop (0-255) between lit and shadow zones to trigger detection. |
 | `smoothingRadius` | `number` | `4` | Radius of the separable 2D box filter to eliminate text characters and isolate illumination. |
 
@@ -239,9 +245,9 @@ Illumination Delta & Area %      Boundary Spatial Gradient Analysis
 
 1. **Illumination Field Extraction**: High-resolution documents contain high-frequency reflectance details (ink letters, barcodes, signatures). A 2D separable box filter attenuates sharp, thin edges, leaving the macro ambient illumination field $L(x, y)$.
 2. **Otsu Bimodal Segmentation**: Evaluates histogram bimodality across $L(x, y)$ by finding threshold $t^*$ that maximizes between-class variance $\sigma_B^2(t)$. This segments candidate lit and candidate shadowed zones.
-3. **Boundary Spatial Gradient**: Directional shadows created by phones or hands feature a distinct penumbra boundary with a sharp illumination drop $|\nabla L|$. Diffuse room light gradients have near-zero boundary gradient and are scored low.
+3. **Boundary Spatial Gradient**: Directional shadows created by phones or hands feature a distinct penumbra boundary with a sharp illumination drop $|\nabla L|$. A gradual change in room light has a small boundary gradient, which lowers the score by up to 35%. A strong gradual change can still be flagged.
 4. **Spatial Cluster Contiguity**: Connected component analysis ensures that shadow pixels form a cohesive regional obstruction rather than scattered noise or image borders.
-5. **Calibrated Severity Score**: The combined factors produce a normalized, scale-invariant score from `0.0` (perfectly uniform) to `1.0` (harsh, dark shadow obscuring document).
+5. **Calibrated Severity Score**: The combined factors produce a normalized score from `0.0` (perfectly uniform) to `1.0` (harsh, dark shadow obscuring document).
 
 ---
 
@@ -317,7 +323,7 @@ Build an end-to-end automated image quality and document preprocessing pipeline:
 # Install dependencies
 npm install
 
-# Run test suite (15+ unit tests using synthetic test images)
+# Run test suite (uses synthetic test images)
 npm test
 
 # Build dual ESM/CJS bundles with TypeScript declarations
@@ -332,6 +338,11 @@ npm run typecheck
 ## Limitations
 
 Shadow scores are heuristic image-analysis signals and should be calibrated against your own camera, lighting, and document data.
+
+- The package separates dark areas from light ones. It cannot tell a shadow from a dark photo, a dark header band, dense or bold text, or a dark desk around the page. Crop to the page first.
+- An image that is dark all over has no shadow edge, so it scores near 0. Use `exposure-score` for that.
+- `shadowAreaPercentage` is the share of the darker side of the split. It is above 0 on most clean pages, so read it only when `hasShadow` is `true`.
+- Transparency is ignored. Transparent pixels are often stored as black and then count as shadow, so flatten the image onto a background first: `sharp(input).flatten({ background: '#fff' })`.
 
 ## 📄 License
 
